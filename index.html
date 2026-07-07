@@ -18,6 +18,34 @@
     </aside>
   </main>
 
+  <main id="presenter" class="presenter" hidden>
+    <header class="presenter-header">
+      <div>
+        <p id="presenter-number" class="presenter-number"></p>
+        <h1 id="presenter-title"></h1>
+      </div>
+      <p class="presenter-status">Presenter view · private</p>
+    </header>
+
+    <div class="presenter-grid">
+      <section class="presenter-notes" aria-label="Speaker notes">
+        <h2>Speaker notes</h2>
+        <div id="presenter-notes-content"></div>
+      </section>
+
+      <section class="presenter-side">
+        <div id="presenter-preview" class="presenter-preview" aria-label="Current slide preview"></div>
+        <p class="presenter-next"><span>Next</span><strong id="presenter-next-title"></strong></p>
+      </section>
+    </div>
+
+    <nav class="presenter-controls" aria-label="Presenter navigation">
+      <button id="presenter-previous" type="button">← Previous</button>
+      <p><kbd>←</kbd> <kbd>→</kbd> / <kbd>Space</kbd></p>
+      <button id="presenter-next" type="button">Next →</button>
+    </nav>
+  </main>
+
   <footer class="controls">
     <img class="footer-logo" src="brand/logo-main.svg" alt="Speedrack West">
     <p class="key-help"><kbd>←</kbd> <kbd>→</kbd> / <kbd>Space</kbd> navigate · <kbd>N</kbd> notes</p>

@@ -8,10 +8,24 @@
   const notesElement = document.querySelector("#notes");
   const notesContent = document.querySelector("#notes-content");
   const viewer = document.querySelector(".viewer");
-  const printMode = new URLSearchParams(window.location.search).get("print") === "1";
+  const query = new URLSearchParams(window.location.search);
+  const printMode = query.get("print") === "1";
+  const presenterMode = !printMode && query.get("presenter") === "1";
+  const presenterElement = document.querySelector("#presenter");
+  const presenterNumber = document.querySelector("#presenter-number");
+  const presenterTitle = document.querySelector("#presenter-title");
+  const presenterNotes = document.querySelector("#presenter-notes-content");
+  const presenterPreview = document.querySelector("#presenter-preview");
+  const presenterNextTitle = document.querySelector("#presenter-next-title");
+  const previousButton = document.querySelector("#presenter-previous");
+  const nextButton = document.querySelector("#presenter-next");
   const preloadedImages = new Map();
+  const SYNC_CHANNEL = "racking-training-slides";
+  const SYNC_KEY = "racking-training-current-slide";
+  const clientId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   let slides = [];
   let current = 0;
+  let channel = null;
 
   const escapeHtml = value => value.replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
@@ -282,6 +296,28 @@
     preloadAdjacentImages();
   }
 
+  function renderPresenter() {
+    const slide = slides[current];
+    document.body.classList.add("presenter-mode");
+    viewer.hidden = true;
+    notesElement.hidden = true;
+    presenterElement.hidden = false;
+    presenterNumber.textContent = `Slide ${current + 1} of ${slides.length}`;
+    presenterTitle.textContent = slide.title;
+    presenterNotes.innerHTML = renderMarkdown(slide.notes || "No speaker notes for this slide.");
+    presenterNextTitle.textContent = slides[current + 1]?.title || "End of presentation";
+    presenterPreview.replaceChildren(buildSlide(slide, current));
+    previousButton.disabled = current === 0;
+    nextButton.disabled = current === slides.length - 1;
+    document.title = `Presenter — ${slide.title}`;
+    preloadAdjacentImages();
+  }
+
+  function renderCurrent() {
+    if (presenterMode) renderPresenter();
+    else render();
+  }
+
   function renderPrintDeck() {
     document.body.classList.add("print-mode");
     notesElement.hidden = true;
@@ -293,15 +329,72 @@
 
   function navigate(amount) {
     const next = Math.max(0, Math.min(slides.length - 1, current + amount));
-    if (next !== current) { current = next; render(); }
+    if (next !== current) {
+      current = next;
+      renderCurrent();
+      publishSlide();
+    }
   }
+
+  function readSavedSlide() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SYNC_KEY));
+      return Number.isInteger(saved?.index) ? saved.index : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function publishSlide() {
+    if (printMode) return;
+    const message = { type: "slide", index: current, source: clientId, time: Date.now() };
+    try { localStorage.setItem(SYNC_KEY, JSON.stringify(message)); } catch { /* Storage may be unavailable. */ }
+    channel?.postMessage(message);
+  }
+
+  function applyRemoteSlide(index) {
+    if (!Number.isInteger(index) || !slides.length) return;
+    const next = Math.max(0, Math.min(slides.length - 1, index));
+    if (next === current) return;
+    current = next;
+    renderCurrent();
+  }
+
+  function setupSynchronization() {
+    if (printMode) return;
+    if ("BroadcastChannel" in window) {
+      channel = new BroadcastChannel(SYNC_CHANNEL);
+      channel.addEventListener("message", event => {
+        const message = event.data;
+        if (message?.source === clientId) return;
+        if (message?.type === "slide") applyRemoteSlide(message.index);
+        else if (message?.type === "request") publishSlide();
+      });
+    } else {
+      window.addEventListener("storage", event => {
+        if (event.key !== SYNC_KEY || !event.newValue) return;
+        try {
+          const message = JSON.parse(event.newValue);
+          if (message?.source !== clientId) applyRemoteSlide(message.index);
+        } catch { /* Ignore malformed storage messages. */ }
+      });
+    }
+
+    if (presenterMode) channel?.postMessage({ type: "request", source: clientId });
+    else publishSlide();
+  }
+
+  previousButton.addEventListener("click", () => navigate(-1));
+  nextButton.addEventListener("click", () => navigate(1));
 
   document.addEventListener("keydown", event => {
     if (printMode) return;
-    if (["ArrowRight", "ArrowLeft", " ", "Spacebar", "n", "N"].includes(event.key)) event.preventDefault();
+    const handledKeys = ["ArrowRight", "ArrowLeft", " ", "Spacebar"];
+    if (!presenterMode) handledKeys.push("n", "N");
+    if (handledKeys.includes(event.key)) event.preventDefault();
     if (event.key === "ArrowRight" || event.key === " " || event.key === "Spacebar") navigate(1);
     else if (event.key === "ArrowLeft") navigate(-1);
-    else if (event.key.toLowerCase() === "n") {
+    else if (!presenterMode && event.key.toLowerCase() === "n") {
       notesElement.hidden = !notesElement.hidden;
       viewer.classList.toggle("notes-open", !notesElement.hidden);
     }
@@ -316,11 +409,16 @@
       slides = parseDeck(markdown);
       if (!slides.length) throw new Error("No slides were found in the deck.");
       if (printMode) renderPrintDeck();
-      else render();
+      else {
+        current = presenterMode ? Math.max(0, Math.min(slides.length - 1, readSavedSlide())) : 0;
+        renderCurrent();
+        setupSynchronization();
+      }
     })
     .catch(error => {
       const message = `<p class="error"><strong>Presentation could not load.</strong><br>${escapeHtml(error.message)}<br><br>Run this folder through a local web server instead of opening index.html directly.</p>`;
       if (printMode) viewer.innerHTML = message;
+      else if (presenterMode) presenterElement.innerHTML = message;
       else slideElement.innerHTML = message;
     });
 })();

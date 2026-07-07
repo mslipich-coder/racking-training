@@ -75,3 +75,29 @@ Print mode renders every slide and is configured for one 16:9 slide per US Lette
 - `N` — toggle speaker notes
 
 Speaker notes are hidden by default.
+
+## Presenter mode
+
+- Audience URL: `/`
+- Presenter URL: `/?presenter=1`
+
+Presenter mode is a private speaker control panel with the current slide title and number, speaker notes, a compact slide preview, the next slide title, and navigation controls.
+
+To use it with Google Meet:
+
+1. Open audience mode in one window.
+2. Open presenter mode in another window.
+3. Share only the audience window or tab in Google Meet.
+4. Navigate from presenter mode with its buttons, `ArrowRight`, `ArrowLeft`, or `Space`.
+
+Audience and presenter windows synchronize automatically when they are open on the same site origin. The app uses `BroadcastChannel` when available and falls back to browser `localStorage` events. Because there is no backend, synchronization does not cross devices or separate browser profiles.
+
+For local testing, open both of these URLs from the same local server:
+
+- `http://127.0.0.1:5500/`
+- `http://127.0.0.1:5500/?presenter=1`
+
+On Vercel, use the same production domain for both windows:
+
+- `https://your-project.vercel.app/`
+- `https://your-project.vercel.app/?presenter=1`

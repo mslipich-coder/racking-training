@@ -19,6 +19,9 @@ body {
   overflow: hidden;
 }
 
+.viewer[hidden],
+.presenter[hidden] { display: none; }
+
 .viewer {
   height: calc(100vh - 54px);
   display: grid;
@@ -287,6 +290,59 @@ body {
   font-size: .84rem;
 }
 
+.presenter-mode { overflow: auto; background: var(--light); }
+.presenter-mode .controls { display: none; }
+
+.presenter {
+  min-height: 100vh;
+  padding: clamp(22px, 3vw, 42px);
+  color: var(--ink);
+  background: var(--light);
+}
+
+.presenter-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 5px solid var(--azure);
+}
+.presenter-header h1 { margin: .15em 0 0; color: var(--azure); font-family: Montserrat, "Segoe UI", Arial, sans-serif; font-size: clamp(1.7rem, 3vw, 3rem); line-height: 1.1; }
+.presenter-number { margin: 0; color: var(--orange); font-size: 1rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.presenter-status { margin: 0; padding: .55em .8em; color: var(--muted); background: var(--white); border: 1px solid #cbd3d6; font-size: .82rem; white-space: nowrap; }
+
+.presenter-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr); gap: clamp(20px, 3vw, 42px); align-items: start; }
+.presenter-notes { min-height: 52vh; padding: clamp(22px, 2.5vw, 36px); background: var(--white); border-left: 7px solid var(--orange); }
+.presenter-notes h2 { margin: 0 0 .8em; color: var(--azure); font-family: Montserrat, "Segoe UI", Arial, sans-serif; font-size: 1.2rem; text-transform: uppercase; letter-spacing: .05em; }
+.presenter-notes #presenter-notes-content { font-size: clamp(1.25rem, 2vw, 1.8rem); line-height: 1.55; }
+.presenter-notes #presenter-notes-content > :first-child { margin-top: 0; }
+
+.presenter-side { display: grid; gap: 18px; }
+.presenter-preview { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--white); border: 2px solid #cbd3d6; }
+.presenter-preview .slide { width: 100%; height: 100%; margin: 0; padding: 20px; gap: 8px; border-top-width: 4px; }
+.presenter-preview .slide h1 { font-size: clamp(.85rem, 1.4vw, 1.25rem); }
+.presenter-preview .content { font-size: clamp(.48rem, .75vw, .68rem); }
+.presenter-preview .slide-body { gap: 16px; }
+.presenter-preview .title-logo { right: 20px; bottom: 20px; width: 90px; }
+.presenter-preview .system-card,
+.presenter-preview .correction-card,
+.presenter-preview .framework-item { padding: 8px; }
+.presenter-preview .system-card h2,
+.presenter-preview .correction-card h2 { font-size: .65rem; }
+.presenter-preview .system-fact,
+.presenter-preview .correction-card p { font-size: .45rem; }
+.presenter-next { display: grid; gap: 5px; margin: 0; padding: 16px 18px; background: var(--white); border-left: 5px solid var(--azure); }
+.presenter-next span { color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.presenter-next strong { font-size: 1.05rem; }
+
+.presenter-controls { display: grid; grid-template-columns: 150px 1fr 150px; gap: 18px; align-items: center; margin-top: 24px; }
+.presenter-controls p { margin: 0; color: var(--muted); text-align: center; }
+.presenter-controls button { min-height: 46px; color: var(--white); background: var(--azure); border: 0; font: inherit; font-weight: 800; cursor: pointer; }
+.presenter-controls button:hover { background: #0f5870; }
+.presenter-controls button:disabled { color: var(--muted); background: #d6dcde; cursor: default; }
+
 .footer-logo { width: 118px; max-height: 30px; object-fit: contain; object-position: left center; }
 .key-help { margin: 0; text-align: center; }
 .slide-number { margin: 0; color: var(--azure); font-weight: 700; text-align: right; }
@@ -335,6 +391,10 @@ tbody tr:nth-child(even) { background: var(--light); }
   .controls { grid-template-columns: 130px 1fr 60px; padding: 0 12px; }
   .key-help { font-size: 0; }
   .key-help::after { content: "← → · Space · N"; font-size: .75rem; }
+  .presenter-grid { grid-template-columns: 1fr; }
+  .presenter-notes { min-height: 0; }
+  .presenter-controls { grid-template-columns: 1fr 1fr; }
+  .presenter-controls p { display: none; }
 }
 
 @media print {
@@ -351,7 +411,7 @@ tbody tr:nth-child(even) { background: var(--light); }
     -webkit-print-color-adjust: exact;
   }
   body { overflow: visible; }
-  .controls, .notes, .key-help { display: none !important; }
+  .controls, .notes, .key-help, .presenter { display: none !important; }
   .viewer, .print-mode .viewer {
     display: block;
     width: 11in;
