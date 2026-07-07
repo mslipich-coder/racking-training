@@ -1,0 +1,27 @@
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors and local tooling
+.vscode/
+.idea/
+.agents/
+*.swp
+*.swo
+*~
+
+# Dependencies and caches
+node_modules/
+.cache/
+.parcel-cache/
+*.cache
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# Generated review/export artifacts
+/export/
+/output/

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Navigating Racking Equipment</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="viewer" aria-live="polite">
+    <section id="slide" class="slide" aria-label="Presentation slide">
+      <p class="loading">Loading presentation…</p>
+    </section>
+
+    <aside id="notes" class="notes" hidden>
+      <h2>Speaker notes</h2>
+      <div id="notes-content"></div>
+    </aside>
+  </main>
+
+  <footer class="controls">
+    <img class="footer-logo" src="brand/logo-main.svg" alt="Speedrack West">
+    <p class="key-help"><kbd>←</kbd> <kbd>→</kbd> / <kbd>Space</kbd> navigate · <kbd>N</kbd> notes</p>
+    <p id="slide-number" class="slide-number" aria-label="Current slide"></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
